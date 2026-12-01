@@ -79,8 +79,16 @@ export const UNTITLED_DB = "(untitled database)";
 export const UNTITLED_SEGMENT = "untitled";
 
 export function safeSegment(name: string, fallback = UNTITLED_SEGMENT): string {
-  let s = name.normalize("NFKD").replace(INVALID, "_").trim();
-  s = s.replace(/\s+/g, " ").slice(0, 120);
+  const normalized = name.normalize("NFKD").replace(INVALID, "_").trim().replace(/\s+/g, " ");
+  // Leave room for the dot, 36-character Notion ID and .html extension within 255 bytes.
+  const maxTitleBytes = 213;
+  let bytes = 0;
+  let s = "";
+  for (const character of normalized) {
+    bytes += Buffer.byteLength(character);
+    if (bytes > maxTitleBytes || s.length + character.length > 120) break;
+    s += character;
+  }
   // Trim trailing dots/spaces — Windows treats them as illegal/auto-stripped.
   s = s.replace(/[. ]+$/g, "");
   // Trim leading dots/spaces too — leading dot hides files on Unix.

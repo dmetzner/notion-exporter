@@ -2792,6 +2792,35 @@ describe("markdown", () => {
 
   // ── filter-chip STATUS_RANK fallback when no dataSource ────────────────
   describe("filter chip ordering", () => {
+    it("renders page rows from a wiki query alongside data-source definitions", () => {
+      const db: ExportedDatabase = {
+        id: "wiki",
+        title: "Wiki",
+        database: { properties: null },
+        rows: [
+          {
+            object: "data_source",
+            id: "nested-db",
+            properties: { Tags: { type: "multi_select", multi_select: { options: [] } } },
+          },
+          {
+            object: "page",
+            id: "page",
+            properties: {
+              Name: { type: "title", title: [{ plain_text: "A wiki page" }] },
+              Tags: { type: "multi_select", multi_select: [{ name: "Topic", color: "default" }] },
+            },
+          },
+        ],
+      };
+
+      const md = databaseToMarkdown(db, { dbView: "table" });
+      expect(md).toContain("A wiki page");
+      expect(md).toContain('data-filter-value="Topic"');
+      expect(md).toContain("1 rows");
+      expect(db.rows).toHaveLength(2);
+    });
+
     it("status chips order via STATUS_RANK when no dataSource is present", () => {
       // Rows arrive "In progress" first, "Not started" second. Without
       // dataSource, kanban columns sort by STATUS_RANK (Not started before
