@@ -585,22 +585,13 @@ export async function cloneIncremental(
     const obj = ctx.byId.get(id);
     if (!obj) continue;
     const subdir = ctx.hierarchy.get(id) ?? "";
-    // Derive the destination filename stem from the SOURCE raw filename
-    // (the one the previous export wrote) rather than
-    // from the current crawl's title. After a rename between exports, the
-    // current `obj.title` no longer matches what the previous run wrote to
-    // disk — using it pointed the cloned md/html paths at non-existent
-    // sources (md/html clones silently no-op'd) and broke the manifest's
-    // mdRel/htmlRel hrefs. `rehydrateResume` already uses the on-disk stem
-    // for the same reason. Falls back to the current title only when the
-    // previous raw filename can't be derived (defensive).
-    const prevRawBase = path.basename(prevEntry.rawPath);
-    const prevStem = prevRawBase.endsWith(".json") ? prevRawBase.slice(0, -".json".length) : "";
-    // Validate the previous stem is well-formed (`<safeSegment>.<uuid>`); if
-    // not, fall back to the current-title shape so we don't propagate a
-    // tampered or unexpected filename.
-    const stemValid = /\.[0-9a-f-]{36}$/i.test(prevStem) && !prevStem.includes("/");
-    const filename = stemValid ? prevStem : `${safeSegment(obj.title)}.${obj.id}`;
+    // Write the clone under the CURRENT stem — the same `safeSegment(title).id`
+    // that `buildPageIndex` links to and `preloadSkippedDatabases` reads.
+    // Sources are found by id (`indexById`) and by `prevEntry.rawPath`, so a
+    // title rename or a `safeSegment` change between versions cannot strand
+    // them; cloning under the previous stem left every fresh link pointing at
+    // a file that was never written.
+    const filename = `${safeSegment(obj.title)}.${obj.id}`;
 
     // clone raw
     // A-sec: gate the SOURCE side of the clone — `prevEntry.rawPath` is
