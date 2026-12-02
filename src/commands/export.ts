@@ -596,8 +596,8 @@ export async function cloneIncremental(
     // clone raw
     // A-sec: gate the SOURCE side of the clone — `prevEntry.rawPath` is
     // operator-untrusted (manifest is a JSON file on disk that could have
-    // been tampered with between runs). The stem-validation above only
-    // protects the destination filename; without this gate a manifest entry
+    // been tampered with between runs). The destination is built from
+    // safeSegment + id and never from it; without this gate a manifest entry
     // like `rawPath: "../../../etc/passwd.<uuid>.json"` would read from
     // outside the previous export root before failing closed. On any
     // traversal attempt, refetch the page fresh.
