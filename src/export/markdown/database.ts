@@ -68,7 +68,9 @@ export function renderInlineDatabase(
   dbView: "auto" | "table" | "kanban" = "auto",
   log?: Logger,
 ): string {
-  const rows = data.rows as DatabaseRow[];
+  // Wiki queries can include nested data-source definitions alongside page rows.
+  // Keep those definitions in raw JSON and exclude them from row rendering.
+  const rows = (data.rows as DatabaseRow[]).filter((row) => row.object !== "data_source");
   // Zero-row inline DBs whose title is the generic "Untitled" placeholder
   // would otherwise early-return "" and silently disappear. Operators
   // commonly create lookup-table stubs awaiting content; silently dropping
@@ -93,13 +95,14 @@ export function renderInlineDatabase(
   }
 
   const views = data.views ?? [];
+  const renderData = { ...data, rows };
   // No captured views → single heuristic render (legacy / unviewed path).
   if (views.length === 0) {
-    return renderSingleView(data, null, schema, config, dbView, resolveLink, log);
+    return renderSingleView(renderData, null, schema, config, dbView, resolveLink, log);
   }
   // One or more captured views → tabbed renderer (CSS radio tabs), always
   // labelling each tab with the view's name.
-  return renderTabbedViews(data, views, schema, config, dbView, resolveLink, log);
+  return renderTabbedViews(renderData, views, schema, config, dbView, resolveLink, log);
 }
 
 /** Render one view of a database as a complete `<section class="inline-db …">`

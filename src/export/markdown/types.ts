@@ -219,5 +219,6 @@ export interface RenderCtx {
 
 export type DatabaseRow = {
   id: string;
+  object?: string;
   properties?: Record<string, unknown>;
 };

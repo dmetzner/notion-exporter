@@ -28,4 +28,15 @@ describe("paths", () => {
     const s = safeSegment("a".repeat(200));
     expect(s.length).toBe(120);
   });
+
+  it("leaves room for the ID and extension after normalizing a long Cyrillic title", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const segment = safeSegment("синхронизация".repeat(15));
+    expect(Buffer.byteLength(`${segment}.${id}.html`)).toBeLessThanOrEqual(255);
+    expect(Buffer.byteLength(segment)).toBeGreaterThan(200);
+  });
+
+  it("does not split a UTF-8 character when truncating a title", () => {
+    expect(safeSegment(`${"я".repeat(106)}🚀`)).toBe("я".repeat(106));
+  });
 });

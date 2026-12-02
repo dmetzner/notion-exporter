@@ -227,8 +227,8 @@ describe("#6 (MEDIUM SEC): cloneIncremental gates rawSrc with assertWithinRoot",
   });
 });
 
-describe("B4 (MEDIUM): cloneIncremental uses the SOURCE raw filename stem", () => {
-  it("clones md/html under the previous-export filename even after a rename", async () => {
+describe("B4 (MEDIUM): cloneIncremental writes under the CURRENT filename stem", () => {
+  it("clones md/html under the stem links point at, even after a rename", async () => {
     const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), "ne-b4-rename-"));
     try {
       const prevStamp = "2025-01-01T00-00-00Z";
@@ -289,29 +289,30 @@ describe("B4 (MEDIUM): cloneIncremental uses the SOURCE raw filename stem", () =
 
       await cloneIncremental(ctx, { root: prevPaths.root, manifest: prevManifest });
 
-      // The clone MUST use the prev stem ("OldName.<id>"), not the new title,
-      // so the md/html clones actually find their sources on disk.
-      const expectedMd = path.join(curPaths.markdown, `${oldStem}.md`);
-      const expectedHtml = path.join(curPaths.html, `${oldStem}.html`);
-      const expectedRaw = path.join(curPaths.raw, "pages", `${oldStem}.json`);
+      // Sources are found by id, so the clone lands under the CURRENT stem —
+      // the one buildPageIndex links to.
+      const newStem = `${newName}.${id}`;
+      const expectedMd = path.join(curPaths.markdown, `${newStem}.md`);
+      const expectedHtml = path.join(curPaths.html, `${newStem}.html`);
+      const expectedRaw = path.join(curPaths.raw, "pages", `${newStem}.json`);
       await expect(fsp.access(expectedRaw)).resolves.toBeUndefined();
       await expect(fsp.access(expectedMd)).resolves.toBeUndefined();
       await expect(fsp.access(expectedHtml)).resolves.toBeUndefined();
 
-      // And the new-title-named files must NOT exist (we didn't clone there).
-      const wrongMd = path.join(curPaths.markdown, `${newName}.${id}.md`);
+      // And the stale old-stem files must NOT exist.
+      const wrongMd = path.join(curPaths.markdown, `${oldStem}.md`);
       await expect(fsp.access(wrongMd)).rejects.toBeTruthy();
 
       // Manifest entry uses the (current) title for display but the rawAbs
-      // points at the old-stem path on disk.
+      // points at the current-stem path on disk.
       expect(ctx.manifestEntries).toHaveLength(1);
       expect(ctx.manifestEntries[0]!.rawAbs).toBe(expectedRaw);
       expect(ctx.manifestEntries[0]!.title).toBe(newName);
 
       // Sitemap href is derived from the cloned htmlAbs → must point at the
-      // file we actually wrote (old stem).
+      // file we actually wrote (current stem).
       expect(ctx.sitemap).toHaveLength(1);
-      expect(ctx.sitemap[0]!.href).toBe(`${oldStem}.html`);
+      expect(ctx.sitemap[0]!.href).toBe(`${newStem}.html`);
     } finally {
       await fsp.rm(tmp, { recursive: true, force: true });
     }
