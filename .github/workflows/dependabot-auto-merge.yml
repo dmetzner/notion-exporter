@@ -3,9 +3,10 @@ name: Dependabot auto-merge
 # Dependency bumps should not wait on a human. This merges them once CI has passed.
 #
 # The green check happens here rather than in GitHub's auto-merge, because auto-merge only
-# waits for *required* status checks — and this repository is private on a plan where branch
-# protection is unavailable, so there is nothing that can be marked required. Gating on
-# `workflow_run.conclusion` is therefore the only thing keeping a red bump out of main.
+# waits for *required* status checks and none are configured on this repository. Gating on
+# `workflow_run.conclusion` is therefore the only thing keeping a red bump out of main. (The
+# repository is public, so required checks plus `gh pr merge --auto` would also work; this
+# shape is kept for parity with the private repositories, which cannot use required checks.)
 #
 # Consequence worth knowing: only the workflows listed below are covered. If another
 # pull-request-triggered workflow is ever added here, add it to `workflows:` too, otherwise
