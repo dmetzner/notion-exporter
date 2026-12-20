@@ -298,7 +298,7 @@ pnpm contrast
 ```
 
 One-shot check of every text/background swatch in `src/export/styles/`
-against WCAG-AA in both light and dark themes. CI runs this on every PR;
+against WCAG-AA in both light and dark themes. It is part of `pnpm check` (CI does not run it);
 run it locally after touching any colour value.
 
 ### Nightly cron (Linux/macOS)
