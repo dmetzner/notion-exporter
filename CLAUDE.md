@@ -6,8 +6,11 @@ description (verbs, flags, output layout); `ROADMAP.md` is the shipped surface a
 ## The gate
 
 ```bash
-pnpm check        # lint + typecheck + test + contrast — the CI mirror and the pre-commit gate
+pnpm check        # lint + typecheck + test + contrast — the pre-commit gate
 ```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and `pnpm build`, **not** `pnpm contrast` —
+so a contrast break shows only locally, and a build break only in CI (or `pnpm build`).
 
 `pnpm dev <verb>` runs the CLI from source; the other scripts are in `package.json`.
 

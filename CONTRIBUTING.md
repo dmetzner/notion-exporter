@@ -17,8 +17,9 @@ pnpm test
 1. Open an issue first for non-trivial changes — saves wasted effort if the
    direction doesn't fit.
 2. Branch from `main`, name it `feat/<short>` or `fix/<short>`.
-3. Run `pnpm check` — the canonical pre-PR gate (mirrors CI; runs lint +
-   typecheck + tests + WCAG contrast). For partial runs use any of the
+3. Run `pnpm check` — the canonical pre-PR gate (runs lint +
+   typecheck + tests + WCAG contrast; CI runs the first three plus
+   `pnpm build`, but not contrast). For partial runs use any of the
    four sub-commands directly: `pnpm lint`, `pnpm typecheck`, `pnpm test`,
    `pnpm contrast`.
 4. Open a PR. CI must be green before review.
